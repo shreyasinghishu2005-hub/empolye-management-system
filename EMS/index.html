@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Employee Management System</title>
+  <style>
+    :root {
+      --bg: #f4f8f6;
+      --card: #ffffff;
+      --text: #18222b;
+      --muted: #5b6670;
+      --primary: #0f766e;
+      --accent: #f59e0b;
+      --good: #16a34a;
+      --warn: #f59e0b;
+      --bad: #dc2626;
+      --border: #d8e1e6;
+      --shadow: 0 10px 25px rgba(16, 24, 40, 0.08);
+    }
+
+    body.dark {
+      --bg: #0e1722;
+      --card: #132233;
+      --text: #ecf4fa;
+      --muted: #99afc2;
+      --primary: #22d3ee;
+      --accent: #fbbf24;
+      --border: #2b3e53;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(15, 118, 110, 0.15), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      animation: rise 0.45s ease;
+    }
+
+    @keyframes rise {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .title p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select, input, button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: 0.2s;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button:hover { filter: brightness(1.06); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), transparent);
+    }
+
+    .stat strong { display: block; font-size: 1.2rem; margin-top: 5px; }
+
+    .main-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .employee-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      transition: transform 0.2s;
+    }
+
+    .employee-card:hover { transform: translateY(-2px); }
+
+    .employee-card p { color: var(--muted); font-size: 0.86rem; margin: 4px 0; }
+
+    .chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .present { background: var(--good); }
+    .late { background: var(--warn); }
+    .leave { background: var(--bad); }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day {
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      padding: 10px 0;
+      border: 1px solid var(--border);
+    }
+
+    .d-present { background: rgba(22, 163, 74, 0.15); }
+    .d-late { background: rgba(245, 158, 11, 0.18); }
+    .d-leave { background: rgba(220, 38, 38, 0.15); }
+
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .lane {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 140px;
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .task {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 6px 0;
+      padding: 8px;
+      cursor: move;
+    }
+
+    .notifications ul { list-style: none; margin-top: 8px; display: grid; gap: 6px; }
+
+    .notifications li {
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .chat { display: grid; gap: 8px; margin-top: 8px; }
+
+    .chat-log {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 100px;
+      overflow: auto;
+      padding: 8px;
+      font-size: 0.86rem;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .progress {
+      height: 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 1000px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .kanban { grid-template-columns: 1fr; }
+      .add-form { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card topbar">
+      <div class="title">
+        <h1>Smart Employee Management Dashboard</h1>
+        <p>Frontend concept with role-based widgets and local data persistence</p>
+      </div>
+      <div class="controls">
+        <select id="roleSelect">
+          <option value="HR">HR View</option>
+          <option value="Manager">Manager View</option>
+          <option value="Employee">Employee View</option>
+        </select>
+        <input id="searchInput" placeholder="Search employee name...">
+        <select id="attendanceFilter">
+          <option value="all">All Attendance</option>
+          <option value="present">Present</option>
+          <option value="late">Late</option>
+          <option value="leave">Leave</option>
+        </select>
+        <button id="themeBtn">Toggle Theme</button>
+      </div>
+    </section>
+
+    <section class="card stats" id="statsRow">
+      <div class="stat"><span>Total Employees</span><strong id="sTotal">0</strong></div>
+      <div class="stat"><span>Present Today</span><strong id="sPresent">0</strong></div>
+      <div class="stat"><span>Pending Tasks</span><strong id="sTasks">0</strong></div>
+      <div class="stat"><span>Mood Score</span><strong id="sMood">0/10</strong></div>
+    </section>
+
+    <section class="card" id="managePanel">
+      <div class="section-title">
+        <h3>Quick Add Employee</h3>
+        <button id="exportEmployees">Export Employees JSON</button>
+      </div>
+      <div class="add-form">
+        <input id="fName" placeholder="Name">
+        <input id="fRole" placeholder="Role">
+        <input id="fHours" placeholder="Hours (e.g. 8.0)">
+        <select id="fAttendance">
+          <option value="present">Present</option>
+          <option value="late">Late</option>
+          <option value="leave">Leave</option>
+        </select>
+      </div>
+      <div class="controls" style="margin-top:8px;">
+        <button id="addEmployeeBtn">Add Employee</button>
+        <span class="muted">Saved in browser localStorage</span>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="section-title">
+          <h3>Interactive Employee Cards</h3>
+          <small id="roleBadge">Role: HR</small>
+        </div>
+        <div id="employeeGrid" class="employee-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3>Performance Analytics</h3>
+        </div>
+        <canvas id="chart" width="380" height="200"></canvas>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="section-title">
+          <h3>Visual Attendance Calendar</h3>
+          <small>Green: Present | Yellow: Late | Red: Leave</small>
+        </div>
+        <div id="calendar" class="calendar"></div>
+      </div>
+
+      <div class="card notifications">
+        <div class="section-title">
+          <h3>Real-Time Notifications</h3>
+          <button id="addAlert">Add Alert</button>
+        </div>
+        <ul id="alertList">
+          <li>Task "Payroll Audit" due today at 6:00 PM</li>
+          <li>Leave request from Aakash pending approval</li>
+          <li>Monthly attendance report generated</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" id="taskPanel">
+      <div class="section-title">
+        <h3>Drag-and-Drop Tasks (Kanban)</h3>
+      </div>
+      <div class="kanban">
+        <div class="lane" data-lane="todo">
+          <strong>To Do</strong>
+          <div class="task" draggable="true">Verify new onboarding docs</div>
+          <div class="task" draggable="true">Schedule performance review</div>
+        </div>
+        <div class="lane" data-lane="progress">
+          <strong>In Progress</strong>
+          <div class="task" draggable="true">Update attendance for week</div>
+        </div>
+        <div class="lane" data-lane="done">
+          <strong>Done</strong>
+          <div class="task" draggable="true">Generate salary summary</div>
+        </div>
+      </div>
+      <div class="progress"><div id="taskProgress"></div></div>
+      <p class="muted" id="taskText">Task completion: 0%</p>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <h3>Employee Mood Tracker</h3>
+        <div class="controls" style="margin-top:8px;">
+          <button class="moodBtn" data-score="10">Happy</button>
+          <button class="moodBtn" data-score="8">Good</button>
+          <button class="moodBtn" data-score="6">Neutral</button>
+          <button class="moodBtn" data-score="4">Tired</button>
+          <span id="moodText" style="padding: 10px;">Select mood for today</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Chatbot UI (Quick Help)</h3>
+        <div class="chat">
+          <div class="chat-log" id="chatLog">Bot: Hi, ask about attendance, tasks, or employee data.</div>
+          <div style="display:flex; gap:8px;">
+            <input id="chatInput" placeholder="Type your question..." style="flex:1;">
+            <button id="chatSend">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const defaultEmployees = [
+      { name: "Aarav Sharma", role: "Developer", attendance: "present", hours: 8.5 },
+      { name: "Diya Verma", role: "HR", attendance: "late", hours: 7.0 },
+      { name: "Rohan Gupta", role: "Manager", attendance: "present", hours: 9.0 },
+      { name: "Neha Singh", role: "Designer", attendance: "leave", hours: 0.0 },
+      { name: "Karan Mehta", role: "Analyst", attendance: "present", hours: 8.0 }
+    ];
+
+    let employees = JSON.parse(localStorage.getItem("ems_employees") || "null") || defaultEmployees;
+    const grid = document.getElementById("employeeGrid");
+    const searchInput = document.getElementById("searchInput");
+    const attendanceFilter = document.getElementById("attendanceFilter");
+    const roleSelect = document.getElementById("roleSelect");
+    const roleBadge = document.getElementById("roleBadge");
+
+    function saveEmployees() {
+      localStorage.setItem("ems_employees", JSON.stringify(employees));
+    }
+
+    function refreshStats() {
+      const total = employees.length;
+      const present = employees.filter(e => e.attendance === "present").length;
+      const doneTasks = document.querySelector('[data-lane="done"]').querySelectorAll('.task').length;
+      const allTasks = document.querySelectorAll('.task').length || 1;
+      const moodScore = Number(localStorage.getItem("ems_mood_score") || 8);
+
+      document.getElementById("sTotal").textContent = String(total);
+      document.getElementById("sPresent").textContent = String(present);
+      document.getElementById("sTasks").textContent = String(allTasks - doneTasks);
+      document.getElementById("sMood").textContent = `${moodScore}/10`;
+
+      const pct = Math.round((doneTasks / allTasks) * 100);
+      document.getElementById("taskProgress").style.width = `${pct}%`;
+      document.getElementById("taskText").textContent = `Task completion: ${pct}%`;
+    }
+
+    function renderEmployees() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filter = attendanceFilter.value;
+      grid.innerHTML = "";
+
+      employees
+        .filter(e => e.name.toLowerCase().includes(query))
+        .filter(e => filter === "all" || e.attendance === filter)
+        .forEach((e, idx) => {
+          const card = document.createElement("div");
+          card.className = "employee-card";
+          card.innerHTML = `
+            <h4>${e.name}</h4>
+            <p>${e.role}</p>
+            <p>Working Hours: ${Number(e.hours).toFixed(1)}h</p>
+            <div class="chips">
+              <span class="chip ${e.attendance}">${e.attendance.toUpperCase()}</span>
+              <button data-remove="${idx}" style="padding:4px 8px; border-radius:999px; font-size:12px;">Remove</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+      document.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const index = Number(btn.getAttribute("data-remove"));
+          employees.splice(index, 1);
+          saveEmployees();
+          renderEmployees();
+          refreshStats();
+          drawChart();
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", renderEmployees);
+    attendanceFilter.addEventListener("change", renderEmployees);
+
+    roleSelect.addEventListener("change", () => {
+      roleBadge.textContent = `Role: ${roleSelect.value}`;
+      const employeeMode = roleSelect.value === "Employee";
+      document.getElementById("managePanel").classList.toggle("hidden", employeeMode);
+      document.getElementById("taskPanel").classList.toggle("hidden", false);
+      document.querySelectorAll(".task").forEach(task => {
+        task.style.opacity = employeeMode ? "0.85" : "1";
+      });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("ems_dark", document.body.classList.contains("dark") ? "1" : "0");
+      drawChart();
+    });
+
+    if (localStorage.getItem("ems_dark") === "1") {
+      document.body.classList.add("dark");
+    }
+
+    const calendar = document.getElementById("calendar");
+    for (let d = 1; d <= 30; d++) {
+      const day = document.createElement("div");
+      const types = ["d-present", "d-late", "d-leave"];
+      const cls = types[Math.floor(Math.random() * types.length)];
+      day.className = `day ${cls}`;
+      day.textContent = d;
+      calendar.appendChild(day);
+    }
+
+    let draggedTask = null;
+    document.querySelectorAll(".task").forEach(task => {
+      task.addEventListener("dragstart", () => draggedTask = task);
+    });
+    document.querySelectorAll("[data-lane]").forEach(lane => {
+      lane.addEventListener("dragover", e => e.preventDefault());
+      lane.addEventListener("drop", () => {
+        if (draggedTask) {
+          lane.appendChild(draggedTask);
+          refreshStats();
+        }
+      });
+    });
+
+    const alertList = document.getElementById("alertList");
+    document.getElementById("addAlert").addEventListener("click", () => {
+      const li = document.createElement("li");
+      const stamp = new Date().toLocaleTimeString();
+      li.textContent = `New update at ${stamp}: Team meeting scheduled for 4:30 PM.`;
+      alertList.prepend(li);
+    });
+
+    document.querySelectorAll(".moodBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const score = Number(btn.getAttribute("data-score"));
+        localStorage.setItem("ems_mood_score", String(score));
+        document.getElementById("moodText").textContent = `Saved mood score: ${score}/10`;
+        refreshStats();
+      });
+    });
+
+    const chatLog = document.getElementById("chatLog");
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      chatLog.innerHTML += `<br>You: ${text}`;
+
+      let reply = "Bot: I can help with attendance, tasks, and employee search.";
+      if (text.toLowerCase().includes("attendance")) reply = "Bot: Use the attendance filter beside search for quick view.";
+      if (text.toLowerCase().includes("task")) reply = "Bot: Drag tasks across lanes and monitor completion progress below.";
+      if (text.toLowerCase().includes("employee")) reply = "Bot: Add employees from Quick Add and remove from card action.";
+
+      chatLog.innerHTML += `<br>${reply}`;
+      chatLog.scrollTop = chatLog.scrollHeight;
+      input.value = "";
+    }
+
+    document.getElementById("chatSend").addEventListener("click", sendChat);
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChat();
+    });
+
+    document.getElementById("addEmployeeBtn").addEventListener("click", () => {
+      const name = document.getElementById("fName").value.trim();
+      const role = document.getElementById("fRole").value.trim() || "Employee";
+      const hours = Number(document.getElementById("fHours").value || "0");
+      const attendance = document.getElementById("fAttendance").value;
+
+      if (!name) {
+        alert("Please enter employee name.");
+        return;
+      }
+
+      employees.push({ name, role, attendance, hours });
+      saveEmployees();
+      renderEmployees();
+      refreshStats();
+      drawChart();
+
+      document.getElementById("fName").value = "";
+      document.getElementById("fRole").value = "";
+      document.getElementById("fHours").value = "";
+    });
+
+    document.getElementById("exportEmployees").addEventListener("click", () => {
+      const data = JSON.stringify(employees, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "employees_frontend_export.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    function drawChart() {
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const text = getComputedStyle(document.body).getPropertyValue("--text");
+      const primary = getComputedStyle(document.body).getPropertyValue("--primary");
+      const accent = getComputedStyle(document.body).getPropertyValue("--accent");
+      const muted = getComputedStyle(document.body).getPropertyValue("--muted");
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = muted;
+      ctx.font = "14px Segoe UI";
+      ctx.fillText("Working Hours Snapshot", 10, 18);
+
+      const data = employees.slice(0, 5).map(e => Number(e.hours) || 0);
+      const labels = employees.slice(0, 5).map(e => e.name.split(" ")[0]);
+      while (data.length < 5) data.push(0);
+      while (labels.length < 5) labels.push("-");
+
+      const maxH = 120;
+      const startX = 35;
+      const w = 45;
+      const gap = 24;
+
+      data.forEach((v, i) => {
+        const x = startX + i * (w + gap);
+        const percent = Math.min(v / 10, 1);
+        const h = percent * maxH;
+        ctx.fillStyle = i % 2 ? primary : accent;
+        ctx.fillRect(x, 170 - h, w, h);
+        ctx.fillStyle = text;
+        ctx.fillText(labels[i], x + 4, 190);
+      });
+    }
+
+    renderEmployees();
+    refreshStats();
+    drawChart();
+  </script>
+</body>
+</html>
